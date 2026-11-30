@@ -68,8 +68,8 @@ const TETO: Readonly<Record<string, { tokens: number; motivo: string }>> = {
     motivo: "ferramenta nova de retomada da IA (#4517), medida na criação (2026-11-12)",
   },
   "crm_close_conversation": {
-    tokens: 256,
-    motivo: "ferramenta nova de fechamento por token (#4517), medida na criação (2026-11-12)",
+    tokens: 715,
+    motivo: "PR 01: ganhou pré-condições de encerramento seguro condicional (safe_close, expected_status, expected_last_inbound_message_id, expected_assigned_to_user_id, expected_sector_id, idempotency_key), medido após merge com origin/main",
   },
   "crm_reopen_conversation": {
     tokens: 242,
@@ -144,7 +144,7 @@ const TETO: Readonly<Record<string, { tokens: number; motivo: string }>> = {
   "crm_get_human_case": { tokens: 208, motivo: BASE },
   "crm_find_and_book_appointment": { tokens: 1155, motivo: BASE },
   "crm_book_appointment": { tokens: 1330, motivo: BASE },
-  "crm_reschedule_appointment": { tokens: 572, motivo: BASE },
+  "crm_reschedule_appointment": { tokens: 610, motivo: "DES-1952: ganhou `idempotency_key` opcional (+38) — repetir a remarcação com a mesma chave não remarca de novo, no local e no Amigo (pedido do DeskVoice, R7). Base: 572" },
   "crm_cancel_appointment": { tokens: 275, motivo: BASE },
   "crm_confirm_appointment": { tokens: 318, motivo: BASE },
   "crm_set_appointment_outcome": { tokens: 263, motivo: BASE },
@@ -159,16 +159,19 @@ const TETO: Readonly<Record<string, { tokens: number; motivo: string }>> = {
   "crm_propose_lead_fields_from_document": { tokens: 583, motivo: BASE },
   "crm_save_lead_diagnosis": { tokens: 353, motivo: "capacidade nova (#4632, decisão D7): o agente qualificador grava o diagnóstico da empresa na ficha; a descrição diz QUANDO usar (o que ele concluiu da empresa, só do contato da conversa), que grava DIRETO com o selo e que não serve para dado pessoal nem para copiar a fala do cliente" },
   "crm_send_whatsapp_message": {
-    tokens: 320,
+    tokens: 367,
     motivo:
-      "#5034: media_storage_path e media_filename, para mandar arquivo já enviado ao CRM sem link público (documento de cliente não vai para a internet); a descrição ficou em uma frase, com a rota de upload",
+      "#5034 + #5284 mensagens institucionais: +47 tokens do campo opcional `dispatch_mode` (operational|institutional) para aviso sem efeitos colaterais no atendimento (medido em 367 vs 320)",
   },
   // #4129 — capacidade de WIRE que envia o material da empresa como documento.
   // O peso é quase todo a descrição: é ela que ensina o integrador que o
   // arquivo NÃO é lido nem resumido. Medido na criação (2026-11-06), sem gordura.
   "crm_send_material": { tokens: 407, motivo: "material da empresa no caminho de mídia (#4129), medida na criação (2026-11-06)" },
   "crm_publish_whatsapp_status": { tokens: 464, motivo: "ferramenta nova do módulo opcional status_whatsapp (#3463), medida na criação (2026-11-10); só é oferecida com o módulo ligado" },
-  "crm_start_conversation_and_send": { tokens: 593, motivo: BASE },
+  "crm_start_conversation_and_send": {
+    tokens: 634,
+    motivo: "phone_whatsapp opcional para o cadastro novo (DES-1950), medido em 2026-11-26",
+  },
   "crm_create_conversation_draft": { tokens: 411, motivo: BASE },
   "crm_set_conversation_sector": { tokens: 383, motivo: "capacidade nova (#3881): a triagem da IA escolhe a FILA da conversa; a descrição precisa nomear os setores de exemplo e as recusas, senão o modelo tenta resolver fila com crm_assign_conversation (que é dono, não setor)" },
   "crm_assign_conversation": { tokens: 380, motivo: "+26 da frase que diz ao modelo que atribuir não interrompe o próprio turno e pode ir junto com a passagem (#3926, veio da main)" },
@@ -286,11 +289,20 @@ const TETO: Readonly<Record<string, { tokens: number; motivo: string }>> = {
 // +254 da sala em `crm_book_appointment` e `crm_find_and_book_appointment` (#5225, @paulolimajr77).
 // MEDIDO no merge com a main de 2026-11-24 (`a33492d523`, que tinha 47687): 47941 = 47687 + 254,
 // não somado à mão.
+// +41 do `phone_whatsapp` em `crm_start_conversation_and_send` (DES-1950). MEDIDO neste
+// head sobre a main de 2026-11-26 (`b2b5d4c0d`, que tinha 47945): 47986 = 47945 + 41.
+// +38 do `idempotency_key` em `crm_reschedule_appointment` (DES-1952, #5300). MEDIDO no merge
+// com a main de 2026-11-27 (`f28f722ae5`, que tinha 47986): 48024 = 47986 + 38, não somado à mão.
+// +47 do `dispatch_mode` opcional em `crm_send_whatsapp_message` (#5284, mensagens
+// institucionais). MEDIDO no merge com a main de 2026-11-27 (`127390e21e`, que tinha 48024).
+// +459 em `crm_close_conversation` com as pré-condições de encerramento seguro condicional
+// (#5311, @fcostamil-hub). MEDIDO no merge com a main de 2026-11-27 (`795f5f2379`, que tinha
+// 48071): 48530 = 48071 + 459, não somado à mão.
 // Fork: +1919 das ferramentas de cobrança, do preço do produto e da busca de
 // produtos maior (motivo FORK na tabela), +3 do endereço/personalidade em
 // crm_save_ai_agent_draft, por cima do teto do upstream. MEDIDO no sync com o
-// upstream 1.126.0: 49867 = 47945 + 1919 + 3 (2026-11-26).
-const TETO_TOTAL = 49867;
+// upstream 1.129.0: 50452 = 48530 + 1919 + 3 (2026-11-30).
+const TETO_TOTAL = 50452;
 
 const VARIANTE = "schedule_followup (com negócio)";
 
