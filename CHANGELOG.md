@@ -8,6 +8,12 @@ Se você roda o DeskcommCRM numa VPS, **leia a seção da versão para a qual es
 
 ## [Não lançado]
 
+## [2.14.1] — 2026-12-02
+
+### Corrigido
+
+- **A publicação das imagens volta a funcionar no fork (nome do dono em minúsculas)** A conferência do BUILD_ID que chegou do upstream na 1.129.0 montava o endereço da imagem com o nome do dono como está no GitHub (`KIRAzinx566`), e o Docker recusa maiúsculas. Por isso as imagens da 2.14.0 não foram publicadas. Agora o nome vai em minúsculas, como no resto do workflow.
+
 ## [2.14.0] — 2026-12-01
 
 ### ⚠️ Requer atenção
@@ -20911,7 +20917,8 @@ Primeira versão marcada do DeskcommCRM. O projeto vinha sendo desenvolvido publ
 
 - **Node 22 é obrigatório para desenvolvimento.** A suíte de invariantes instancia o cliente do Supabase, que exige o `WebSocket` global — nativo apenas a partir do Node 22. Isso não afeta quem apenas hospeda: a VPS roda a imagem pronta.
 
-[Não lançado]: https://github.com/KIRAzinx566/DeskcommCRM/compare/v2.14.0...HEAD
+[Não lançado]: https://github.com/KIRAzinx566/DeskcommCRM/compare/v2.14.1...HEAD
+[2.14.1]: https://github.com/KIRAzinx566/DeskcommCRM/compare/v2.14.0...v2.14.1
 [2.14.0]: https://github.com/KIRAzinx566/DeskcommCRM/compare/v2.13.0...v2.14.0
 [2.13.0]: https://github.com/KIRAzinx566/DeskcommCRM/compare/v2.12.0...v2.13.0
 [2.12.0]: https://github.com/KIRAzinx566/DeskcommCRM/compare/v2.11.0...v2.12.0
