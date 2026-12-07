@@ -155,6 +155,13 @@ export const ALVO_DE_FUNIL: Record<string, AlvoDeFunil> = {
   crm_confirm_appointment: "sem_funil",
   crm_set_appointment_outcome: "sem_funil",
 
+  // ---- tarefas: apagar (#4516) ----
+  // Recebe só `task_id`: nenhum `lead_id` chega, e classificá-la
+  // `funil_vem_do_lead` liberaria 100% das vezes com aparência de escopado.
+  // Quem a limita é a tabela de ESCRITA do turno (`escopo-das-escritas.ts`,
+  // dono `tarefa`) e o risco `critico`, que não entra por pacote.
+  crm_delete_task: "sem_funil",
+
   // ---- não têm funil, e isso é declarado ----
   crm_send_whatsapp_message: "sem_funil",
   // #4129 — envia o DOCUMENTO da empresa na conversa; não lê nem move negócio,
@@ -227,6 +234,8 @@ export const ALVO_DE_FUNIL: Record<string, AlvoDeFunil> = {
   // `lead_id`/`contact_id`/`pipeline_id` — mudar o preço de um produto não
   // toca negócio nenhum do funil, e classificá-la de outro jeito seria teatro.
   crm_update_product_price: "sem_funil",
+  // Configuração do canal (lista de textos do celular que a IA ignora): não toca funil nenhum.
+  crm_set_ignored_device_messages: "sem_funil",
   // Editar os assistentes de IA (só admin, por um aplicativo conectado como o
   // ChatGPT): mexem em `ai_agent_versions`, nunca em negócio. A barreira delas
   // é o papel `admin` + `apenasHumano` — o turno do agente não as monta.

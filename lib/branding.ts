@@ -41,6 +41,17 @@ export type Branding = {
   accentColor?: string | null;
   /** Cor de texto legível sobre `accentColor` (branco ou quase-preto, por contraste). `null` quando `accentColor` é `null`. */
   accentForeground?: string | null;
+  /**
+   * O SÍMBOLO da marca — URL do ícone da aba que o operador subiu em
+   * `/admin/marca` (`platform_branding.favicon_path`, migration 0443). É o que
+   * cabe nos 64px da barra recolhida, onde o logotipo inteiro não cabe.
+   *
+   * Ausente ou `null` = nenhum arquivo subido (ou storage sem base), e o trilho
+   * segue com `initial`. Não é campo de `resolveBranding`: a camada de marca
+   * resolve nome/logo/cor, e o favicon é arquivo da INSTALAÇÃO, entregue à parte
+   * pelo layout raiz — mesmo caminho do `<head>`.
+   */
+  simboloUrl?: string | null;
 };
 
 /** #abc → #aabbcc. Só chamada depois de validar o formato. */
