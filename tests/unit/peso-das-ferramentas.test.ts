@@ -340,7 +340,7 @@ const TETO: Readonly<Record<string, { tokens: number; motivo: string }>> = {
 // Fork: +1919 das ferramentas de cobrança, do preço do produto e da busca de
 // produtos maior (motivo FORK na tabela), +3 do endereço/personalidade em
 // crm_save_ai_agent_draft, por cima do teto do upstream. MEDIDO no sync com o
-// upstream 1.139.0 (2026-12-07).
+// upstream 1.139.0 (2026-12-07): 51431 = 49509 + 1919 + 3.
 const TETO_TOTAL = 51431;
 
 const VARIANTE = "schedule_followup (com negócio)";

@@ -38,6 +38,8 @@ function payload(): ExportPayload {
     dpo_email: "encarregado@bemviver.com.br",
     generated_at: QUANDO,
     no_local_footprint: true,
+    // Fork: o CSAT do fork entra na cópia do titular.
+    csat_requests: [],
     contact: null,
     consents: [],
     conversations: [],

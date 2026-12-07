@@ -189,7 +189,7 @@ function Resultados({
         const nomes = [d.label, t(d.label)];
         if (casaEmAlgum(nomes)) {
           const comeca = nomes.some(
-            (n) => termoSemAcento(n).startsWith(palavras[0]) && casaTodasAsPalavras(palavras, [n]),
+            (n) => termoSemAcento(n).startsWith(palavras[0] ?? "") && casaTodasAsPalavras(palavras, [n]),
           );
           return comeca ? 0 : 0.5;
         }
