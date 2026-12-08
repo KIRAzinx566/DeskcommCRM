@@ -67,6 +67,13 @@ mkdir -p "$WORK/bin"
 cat > "$WORK/bin/docker" <<'STUB'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >> "$DOCKER_LOG"
+# Fork: o `exec` do probe de saúde vem PRIMEIRO e sozinho. Depois da
+# recuperação, update.sh passa a mandar `-f docker-compose.build.yml` em TODO
+# `dc` (EXTRA_COMPOSE_FILES em _common.sh) — inclusive neste exec —, e ele não
+# pode cair no `exit 0` mudo do caso do overlay, ou o probe nunca vê "healthy".
+case " $* " in
+  *" exec "*) printf 'healthy\n{"data":{"status":"healthy","version":"0.9.0","checks":{"supabase":{"status":"ok","latency_ms":12}}}}\n'; exit 0 ;;
+esac
 case " $* " in
   *" imagetools inspect --raw "*) printf '%s' '{"schemaVersion":2,"manifests":[{"platform":{"os":"linux","architecture":"amd64"}},{"platform":{"os":"linux","architecture":"arm64"}}]}'; exit 0 ;;
   *" imagetools inspect --format "*) printf 'linux/amd64\nlinux/arm64\n'; exit 0 ;;
@@ -87,9 +94,6 @@ if [ "${PORTA_OCUPADA:-0}" = 1 ]; then
       exit 1 ;;
   esac
 fi
-case " $* " in
-  *" exec "*) printf 'healthy\n{"data":{"status":"healthy","version":"0.9.0","checks":{"supabase":{"status":"ok","latency_ms":12}}}}\n' ;;
-esac
 exit 0
 STUB
 # `ss -ltnp` é como o kit descobre QUEM segura a porta.
