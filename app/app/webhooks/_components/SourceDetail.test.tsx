@@ -49,7 +49,7 @@ describe("the capture source test lead", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Enviar lead de teste" }));
 
-    expect((await screen.findByRole("link", { name: "Ver no Kanban" })).getAttribute("href"))
+    expect((await screen.findByRole("link", { name: "Ver no funil" })).getAttribute("href"))
       .toBe(`/app/leads/${leadId}`);
     expect(submit).toHaveBeenCalledWith(
       "/api/v1/webhooks/in/tok-abc",

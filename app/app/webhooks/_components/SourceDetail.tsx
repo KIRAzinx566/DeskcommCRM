@@ -547,7 +547,7 @@ export function SourceDetail({ source, open, onOpenChange }: Props) {
             {testLeadId ? (
               <p className="text-sm">
                 <Link href={`/app/leads/${encodeURIComponent(testLeadId)}`} className="text-accent underline underline-offset-4">
-                  {t("Ver no Kanban")}
+                  {t("Ver no funil")}
                 </Link>
               </p>
             ) : null}

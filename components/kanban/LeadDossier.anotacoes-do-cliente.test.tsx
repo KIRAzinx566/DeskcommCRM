@@ -89,6 +89,8 @@ vi.mock("@/hooks/leads/useContatosRelacionados", () => ({
   useContatosRelacionados: () => ({ data: { data: [] }, isLoading: false, isError: false }),
 }));
 vi.mock("./ContatoDoNegocio", () => ({ ContatoDoNegocio: () => <div data-peca="contato" /> }));
+// Fork: a seção de tarefas do negócio usa React Query; aqui ela não é o assunto.
+vi.mock("./LeadTasksSection", () => ({ LeadTasksSection: () => null }));
 vi.mock("./LeadFieldsForm", () => ({ LeadFieldsForm: () => <div data-peca="campos" /> }));
 vi.mock("./TarefasDoNegocio", () => ({ TarefasDoNegocio: () => <div data-peca="tarefas" /> }));
 vi.mock("./PropostasDoNegocio", () => ({ PropostasDoNegocio: () => null }));
