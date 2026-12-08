@@ -27,7 +27,7 @@ import { traduzir } from "@/lib/i18n/dicionario";
 import { IDIOMA_PADRAO } from "@/lib/i18n/idiomas";
 import { normalizarEtiqueta } from "@/lib/metrics/mediana-e-recorte-por-etiqueta";
 import { janelaDoRelatorio, lerRelatorioDeVendas } from "@/lib/relatorios/vendas";
-import { membrosDaOrganizacao } from "@/lib/users/nome-do-atendente";
+import { dadosDosAtendentesCom } from "@/lib/users/nome-do-atendente";
 
 export const dynamic = "force-dynamic";
 
@@ -111,9 +111,10 @@ export async function GET(req: NextRequest): Promise<Response> {
   // tela de Equipe já degrada: sem service role, sem nome e sem carga.
   // Enriquece cada atendente com nome/email (mesmo padrão de /api/v1/team).
   // Degrada com name=null quando o service role não está configurado (dev).
-  // Só quem tem ou teve vínculo com a org ativa é enriquecido: o admin client
-  // lê qualquer usuário da instalação (regra de `nome-do-atendente.ts`).
-  const names = new Map<string, { name: string | null; email: string | null }>();
+  // Só quem tem ou teve vínculo com a org ativa é enriquecido: a função
+  // `fn_nomes_dos_membros` aplica a mesma regra de `nome-do-atendente.ts` e
+  // devolve nome E e-mail numa consulta só — nenhuma ida ao GoTrue por pessoa.
+  const dados = new Map<string, { nome: string | null; email: string | null }>();
   const cargaByUser = new Map<string, { current_load: number; capacity: number | null }>();
   if (isServiceRoleConfigured() && metrics.attendants.length > 0) {
     const admin = createAdminClient();
@@ -121,25 +122,13 @@ export async function GET(req: NextRequest): Promise<Response> {
     for (const m of roster) {
       cargaByUser.set(m.userId, { current_load: m.cargaAtual, capacity: m.capacidade });
     }
-    const membros = await membrosDaOrganizacao(
+    const lidos = await dadosDosAtendentesCom(
       admin,
       authz.organizationId,
       metrics.attendants.map((a) => a.user_id),
     );
-    await Promise.all(
-      metrics.attendants
-        .filter((a) => membros.has(a.user_id))
-        .map(async (a) => {
-          const { data: userRes } = await admin.auth.admin.getUserById(a.user_id);
-          const u = userRes?.user;
-          names.set(a.user_id, {
-            name: (u?.user_metadata?.full_name as string | undefined) ?? null,
-            email: u?.email ?? null,
-          });
-        }),
-    );
+    for (const [id, dado] of lidos) dados.set(id, dado);
   }
-
   const attendants = metrics.attendants.map((a) => ({
     ...a,
     current_load: cargaByUser.get(a.user_id)?.current_load ?? 0,
@@ -147,8 +136,8 @@ export async function GET(req: NextRequest): Promise<Response> {
     // #3212: `?? null` é deliberado — linha sem o campo (banco anterior à 0754)
     // vira "não medida", nunca `undefined` que some do JSON nem `0` que mente.
     median_first_response_seconds: a.median_first_response_seconds ?? null,
-    name: names.get(a.user_id)?.name ?? null,
-    email: names.get(a.user_id)?.email ?? null,
+    name: dados.get(a.user_id)?.nome ?? null,
+    email: dados.get(a.user_id)?.email ?? null,
   }));
 
   return ok(

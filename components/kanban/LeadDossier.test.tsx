@@ -70,6 +70,9 @@ vi.mock("@/hooks/leads/useContatosRelacionados", () => ({
 }));
 
 vi.mock("./ContatoDoNegocio", () => ({ ContatoDoNegocio: () => <div data-peca="contato" /> }));
+vi.mock("@/components/inbox/AnotacoesDoCliente", () => ({
+  AnotacoesDoCliente: () => <div data-peca="anotacoes" />,
+}));
 vi.mock("./LeadFieldsForm", () => ({ LeadFieldsForm: () => <div data-peca="campos" /> }));
 vi.mock("./TarefasDoNegocio", () => ({ TarefasDoNegocio: () => <div data-peca="tarefas" /> }));
 // A "próxima ação" do fork busca a tarefa do lead pelo react-query; este arquivo

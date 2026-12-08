@@ -100,6 +100,8 @@ describe("GET /api/v1/metrics/attendants — carga atual + capacidade", () => {
         cargaAtual: 2,
         ultimoSinalEm: null,
         presente: false,
+        capacidadeSemLimite: false,
+        onlineAQualquerHora: false,
       },
       {
         userId: BRUNO,
@@ -111,6 +113,8 @@ describe("GET /api/v1/metrics/attendants — carga atual + capacidade", () => {
         cargaAtual: 0,
         ultimoSinalEm: null,
         presente: false,
+        capacidadeSemLimite: false,
+        onlineAQualquerHora: false,
       },
     ]);
 
