@@ -538,6 +538,8 @@ jobs:
         if: matrix.parte == 9
         env:
           GH_TOKEN: ${{ github.token }}
+          # Fork: a v1.63.0 só existe no upstream (ver o test:db das majors).
+          CONFERENCIA_KIT_ANTES_DO_FILTRO_REMOTO: https://github.com/melgarafael/DeskcommCRM.git
         run: bash scripts/conferir-isolamento-do-kit.sh --prepare-releases >> "$GITHUB_ENV"
 
       # Scripts do kit self-host num repo git descartável (docker/crontab

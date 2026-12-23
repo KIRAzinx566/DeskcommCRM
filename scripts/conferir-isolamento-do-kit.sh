@@ -125,7 +125,7 @@ update_sh_da() {  # update_sh_da <tag> [remoto] — caminho de uma cópia do upd
 # every database check, without racing to fetch the same tags or needing gh.
 if [ "$1" = --prepare-releases ]; then
   update_sh_da "$release" >/dev/null
-  update_sh_da "$ANTES_DO_FILTRO" >/dev/null
+  update_sh_da "$ANTES_DO_FILTRO" "$ANTES_DO_FILTRO_REMOTO" >/dev/null
   printf 'CONFERENCIA_KIT_RELEASE=%s\n' "$release"
   exit 0
 fi

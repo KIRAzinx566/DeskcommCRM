@@ -153,6 +153,7 @@ export type ActivityType =
   | "billing_charge_created"
   | "billing_charge_paid"
   | "billing_charge_cancelled"
+  /**
    * A CONVERSA MUDOU DE DONO ENTRE A IA E UMA EXTENSÃO (#3076).
    *
    * `conversation_claimed`/`conversation_released` contam a troca entre PESSOAS; a
