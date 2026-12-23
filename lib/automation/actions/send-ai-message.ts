@@ -418,7 +418,7 @@ async function simulate(ctx: ActionCtx, config: Record<string, unknown>): Promis
   if (!sessionId || !agentId || !instrucao) {
     return { type: TIPO, status: "failed", error: "missing_config", detail: { simulated: true } };
   }
-  const guarda = checarGuardasDeContato(ctx);
+  const guarda = await checarGuardasDeContatoParaIANaSessao(ctx, sessionId);
   if (!guarda.ok) {
     return { type: TIPO, status: "skipped", detail: { reason: guarda.reason, simulated: true } };
   }

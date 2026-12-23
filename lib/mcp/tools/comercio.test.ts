@@ -296,12 +296,12 @@ describe("crm_search_products — catálogo de serviços (módulo opcional)", ()
       // módulo de serviço DESLIGADO, estas são as únicas outras leituras — e nada
       // do módulo (`catalog_service_details`) é consultado.
       { tabela: "organizations", select: "settings" },
-      // Fork: a tabela do dia e o parcelamento leem a empresa (fuso e moeda).
-      { tabela: "organizations", select: "settings, timezone, currency" },
       // A main também sonda a rede social conectada (#4075) dentro das
       // capacidades da organização: `channel_sessions` é o sinal, e a empresa
       // sem conexão devolve lista vazia.
       { tabela: "channel_sessions", select: "id" },
+      // Fork: a tabela do dia e o parcelamento leem a empresa (fuso e moeda).
+      { tabela: "organizations", select: "settings, timezone, currency" },
     ]);
     // A variação é só mais um produto, como hoje; nenhum bloco de serviço.
     expect(r.produtos.map((p) => p.codigo).sort()).toEqual(["SOCIAL", "SOCIAL-20"]);

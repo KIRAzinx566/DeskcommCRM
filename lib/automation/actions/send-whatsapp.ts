@@ -187,7 +187,7 @@ async function simulate(ctx: ActionCtx, config: Record<string, unknown>): Promis
   if (!sessionId || !template) {
     return { type: "send_whatsapp_message", status: "failed", error: "missing_config", detail: { simulated: true } };
   }
-  const guarda = checarGuardasDeContato(ctx);
+  const guarda = await checarGuardasDeContatoNaSessao(ctx, sessionId);
   if (!guarda.ok) {
     return {
       type: "send_whatsapp_message",

@@ -1629,7 +1629,6 @@ describe("catraca de host de terceiro no código que embarca", () => {
       "meet.jit.si",
       "meu-gateway.exemplo.com",
       "meusistema.com",
-      "mi-gateway.ejemplo.com",
       // Ver a decisão escrita em `youtube-nocookie.com` (#5756).
       "music.youtube.com",
       // Decisão escrita: a política de privacidade (`app/legal/privacy/page.tsx`) manda a

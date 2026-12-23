@@ -219,6 +219,8 @@ const ICONES_DE_COR_CHEIA: Record<"success" | "error", Record<string, number>> =
     // Botão de lixeira: a cor cheia só aparece no `hover` do glifo.
     "app/app/cold-call/_client.tsx": 1,
     "app/app/webhooks/_components/ActivityTab.tsx": 1,
+    // Fork: o glifo de "falhou" no teste de regra (X), nunca texto.
+    "app/app/webhooks/_components/RuleEditor.tsx": 1,
     "app/app/ai/followups/enrollments/[id]/_components/DossieDoFollowup.tsx": 1,
     "app/app/ai/followups/_components/QueueTab.tsx": 1,
     "components/agenda/estados.tsx": 1,
