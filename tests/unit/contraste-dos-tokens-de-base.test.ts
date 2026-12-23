@@ -211,6 +211,8 @@ function usosDeCorCheia(estado: "success" | "warning" | "error" | "info"): Recor
 const ICONES_DE_COR_CHEIA: Record<"success" | "error", Record<string, number>> = {
   success: {
     "app/app/webhooks/_components/ActivityTab.tsx": 1,
+    // Fork: o glifo de "passou" no teste de regra (Check), nunca texto.
+    "app/app/webhooks/_components/RuleEditor.tsx": 1,
     "components/agenda/PainelDeMarcacao.tsx": 1,
   },
   error: {

@@ -74,6 +74,8 @@ O núcleo conhece o contrato/porta do módulo para chamá-lo quando o módulo es
 | `lib/automation/desenho-da-regra.ts` | `hotelaria` | o desenho da regra oferece o gatilho de estadia (`hotelaria/gatilhos`) |
 | `lib/automation/engine.ts` | `hotelaria` | o motor resolve a reserva de hotelaria ao disparar gatilho de estadia (`reservaDoContexto`) |
 | `lib/automation/itens-do-negocio.ts` | `financeiro` | o envelope do item publica o vínculo `comanda_no_ganho` (`financeiro/comanda-do-ganho`) |
+| `lib/catalogo/regua-de-preco.ts` | `financeiro` | fork: a régua de preço do dia mostra as parcelas no cartão (`financeiro/parcelamento`) |
+| `lib/mcp/tools/comercio.ts` | `financeiro` | fork: a busca de produtos do agente devolve as parcelas no cartão (`financeiro/parcelamento`) |
 | `lib/channels/conexao-um-clique.ts` | `cobranca` | a conexão de canal confere o limite de canais do plano (`cobranca/limites`) |
 | `lib/channels/connect-waha.ts` | `cobranca` | a conexão de canal confere o limite de canais do plano (`cobranca/limites`) |
 | `lib/channels/meta/gravar-canal-oficial.ts` | `cobranca` | a gravação do canal oficial confere o limite de canais do plano (`cobranca/limites`) |

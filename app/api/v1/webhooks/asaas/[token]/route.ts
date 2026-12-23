@@ -17,6 +17,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { type NextRequest } from "next/server";
 
+import { lerCorpoComTeto, TETO_DO_AVISO } from "@/lib/api/corpo-com-teto";
 import { fail, ok } from "@/lib/api/wrappers";
 import { audit } from "@/lib/audit";
 import { checkRateLimit } from "@/lib/ai/dispatcher/rate-limit";
@@ -70,7 +71,9 @@ export async function POST(req: NextRequest, ctx: RouteCtx): Promise<Response> {
     return fail("not_found", "unknown webhook token", 404, { requestId });
   }
 
-  const rawBody = await req.text();
+  const lido = await lerCorpoComTeto(req, TETO_DO_AVISO, { requestId, acimaDoTeto: "Aviso grande demais." });
+  if (!lido.ok) return lido.response;
+  const rawBody = await lido.corpo.text();
   const headerToken = req.headers.get("asaas-access-token");
   const validSignature =
     headerToken !== null &&
