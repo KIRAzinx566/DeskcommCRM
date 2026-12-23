@@ -25,6 +25,12 @@ vi.mock("node:dns/promises", () => {
   return { lookup, default: { lookup } };
 });
 
+/** O download da imagem: só a conexão é dublada, a guarda é a real. */
+const PNG = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
+const PNG_EMBUTIDO = `data:image/png;base64,${Buffer.from(PNG).toString("base64")}`;
+const saida = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/automation/outbound-fetch", () => ({ fetchNoEnderecoConferido: saida }));
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const mocks: Record<string, any> = vi.hoisted(() => ({
   requireRole: vi.fn(),
@@ -82,6 +88,10 @@ const CHANNEL_SESSION_ID = "99999999-9999-4999-8999-999999999999";
 const ROLE_RANK: Record<string, number> = { viewer: 1, agent: 2, manager: 3, admin: 4 };
 
 interface MundoOpts {
+  semItens?: boolean;
+  ocultarItens?: boolean;
+  /** Corpo da seção única do modelo — o de catálogo cita o total (`{{investment.total_formatted}}`). */
+  corpoDoModelo?: string;
   papel?: keyof typeof ROLE_RANK;
   foraDaJanela?: boolean;
   limiteDiarioAtingido?: boolean;
@@ -96,6 +106,7 @@ interface MundoOpts {
   criacaoDaV2Colide23505?: boolean;
   /** Quando true, o item da proposta vem sem preço (null, "a definir"). */
   itemSemPreco?: boolean;
+  pdfItemReadFails?: boolean;
   /** A conversa gravada em conversation_id pertence a OUTRO contato (revisão C3). */
   conversaDeOutroContato?: boolean;
   /** O item da proposta vem de um produto de catálogo (tem imagem). */
@@ -139,9 +150,11 @@ function montarMundoDeEnvio(opts: MundoOpts = {}) {
   const ordemDeChamadas: string[] = [];
   let numeroFoiAlocado = false;
   let pdfFoiGerado = false;
+  let itemReads = 0;
   let mensagemEnviada = false;
   let propostaEnviada: Proposta | null = null;
   let leadValueCentsDepois: number | null = null;
+  let atualizacoesDeValor = 0;
   let propostaDeletadaId: string | null = null;
   const updatesCrmProposals: Array<{ id: string | null; dados: unknown }> = [];
   const atualizacoesDeMensagem: Array<{ id: string; patch: Record<string, unknown> }> = [];
@@ -228,9 +241,10 @@ function montarMundoDeEnvio(opts: MundoOpts = {}) {
   mocks.resolverModelo.mockImplementation(async (_db: unknown, _org: string, slug: string) => ({
     slug,
     version: 1,
+    mostrarItens: !opts.ocultarItens,
     sectionOrder: ["resumo"],
     sections: [
-      { id: "resumo", title: "Resumo", titleEs: null, body: "Projeto: {{project.name}}", bodyEs: null, required: true, conditional: false },
+      { id: "resumo", title: "Resumo", titleEs: null, body: opts.corpoDoModelo ?? "Projeto: {{project.name}}", bodyEs: null, required: true, conditional: false },
     ],
     origem: "base",
   }));
@@ -338,7 +352,11 @@ function montarMundoDeEnvio(opts: MundoOpts = {}) {
           select: () => ({
             eq: () => ({
               eq: () => ({
-                order: async () => ({ data: [item], error: null }),
+                order: async () => {
+                  itemReads += 1;
+                  if (opts.pdfItemReadFails && itemReads === 2) return { data: null, error: { message: "read failed" } };
+                  return { data: opts.semItens ? [] : [item], error: null };
+                },
               }),
             }),
           }),
@@ -388,6 +406,7 @@ function montarMundoDeEnvio(opts: MundoOpts = {}) {
             }),
           }),
           update: (dados: unknown) => {
+            atualizacoesDeValor++;
             // O envio grava por `gravarValorDaPropostaNoNegocio`: a linha só casa
             // quando o filtro `valor_pelas_vendas` bate com o negócio (#5254).
             const filtros: Record<string, unknown> = {};
@@ -530,6 +549,7 @@ function montarMundoDeEnvio(opts: MundoOpts = {}) {
     get propostaEnviada() { return propostaEnviada; },
     get conversaUsadaNoEnvio() { return conversaUsadaNoEnvio; },
     get leadValueCentsDepois() { return leadValueCentsDepois; },
+    get atualizacoesDeValor() { return atualizacoesDeValor; },
     get propostaDeletadaId() { return propostaDeletadaId; },
     get updatesCrmProposals() { return updatesCrmProposals; },
     get atualizacoesDeMensagem() { return atualizacoesDeMensagem; },
@@ -548,9 +568,47 @@ beforeEach(() => {
   dns.porHost.clear();
   dns.porHost.set("cdn", ["8.8.8.8"]);
   dns.porHost.set("cdn.exemplo.com", ["8.8.8.8"]);
+  saida.mockImplementation(async () => new Response(PNG));
 });
 
 describe("POST /api/v1/proposals/[id]/send", () => {
+  it("envia sem itens quando o modelo dispensa a tabela, sem alterar o valor do negócio", async () => {
+    const mundo = montarMundoDeEnvio({ semItens: true, ocultarItens: true, propostaOriginal: { pricing_status: "missing", total_cents: 0 } });
+    const res = await mundo.POST();
+    expect(res.status).toBe(200);
+    expect(mundo.mensagemEnviada).toBe(true);
+    expect(mundo.atualizacoesDeValor).toBe(0);
+  });
+
+  it("mantém a exigência de itens nos modelos existentes", async () => {
+    const mundo = montarMundoDeEnvio({ semItens: true });
+    expect((await mundo.POST()).status).toBe(422);
+    expect(mundo.mensagemEnviada).toBe(false);
+  });
+
+  // Prova de tela do #6277 (caso C): o modelo de catálogo cita o total, e sem
+  // itens o total fica pendente — o envio recusava com "Faltam N campo(s)… Investimento total".
+  const CORPO_QUE_CITA_O_TOTAL = "O investimento total para o escopo é de {{investment.total_formatted}}.";
+  it("modelo que dispensa itens e cita o total: envia sem itens (o total não é campo pendente)", async () => {
+    const mundo = montarMundoDeEnvio({
+      semItens: true, ocultarItens: true, corpoDoModelo: CORPO_QUE_CITA_O_TOTAL,
+      propostaOriginal: { pricing_status: "missing", total_cents: 0 },
+    });
+    const res = await mundo.POST();
+    expect(res.status).toBe(200);
+    expect(mundo.mensagemEnviada).toBe(true);
+  });
+
+  it("controle: modelo COM itens que cita o total, proposta sem itens → 422 'A proposta não tem itens.'", async () => {
+    const mundo = montarMundoDeEnvio({
+      semItens: true, corpoDoModelo: CORPO_QUE_CITA_O_TOTAL,
+      propostaOriginal: { pricing_status: "missing", total_cents: 0 },
+    });
+    const res = await mundo.POST();
+    expect(res.status).toBe(422);
+    expect((await res.json()).error.message).toBe("A proposta não tem itens.");
+    expect(mundo.mensagemEnviada).toBe(false);
+  });
   it("papel agent: 403, nada é enviado, numero NAO alocado", async () => {
     const mundo = montarMundoDeEnvio({ papel: "agent" });
     const res = await mundo.POST();
@@ -611,6 +669,20 @@ describe("POST /api/v1/proposals/[id]/send", () => {
     expect(mundo.propostaEnviada?.ultima_falha_envio).toBe("canal desconectado");
     expect(mundo.propostaEnviada?.numero).toBe(42); // retido, não devolvido
     expect(mundo.leadValueCentsDepois).toBeNull();
+  });
+
+  it("returns to draft without uploading or sending when the PDF item read fails after validation", async () => {
+    const world = montarMundoDeEnvio({ pdfItemReadFails: true });
+    await world.POST();
+    expect(world.propostaEnviada).toMatchObject({
+      status: "rascunho",
+      numero: 42,
+      ultima_falha_envio: "Não foi possível carregar os itens da proposta.",
+    });
+    expect(mocks.renderDocumentoPdf).not.toHaveBeenCalled();
+    expect(mocks.salvarPdfDaProposta).not.toHaveBeenCalled();
+    expect(world.mensagemEnviada).toBe(false);
+    expect(world.atualizacoesDeValor).toBe(0);
   });
 
   it("erro ao gerar o PDF (excecao, nao desfecho de mensagem): volta a rascunho na hora, sem esperar o cron", async () => {
@@ -768,7 +840,7 @@ describe("POST /api/v1/proposals/[id]/send", () => {
     const res = await mundo.POST();
     expect(res.status).toBe(200);
     expect(mocks.renderDocumentoPdf).toHaveBeenCalledWith(
-      expect.objectContaining({ itens: expect.arrayContaining([expect.objectContaining({ imagemUrl: "https://cdn/produto.png" })]) }),
+      expect.objectContaining({ itens: expect.arrayContaining([expect.objectContaining({ imagemUrl: PNG_EMBUTIDO })]) }),
     );
   });
 
@@ -799,12 +871,12 @@ describe("POST /api/v1/proposals/[id]/send", () => {
     },
   );
 
-  it("imagem_url do catálogo é https pública normal: PDF recebe a URL normalmente", async () => {
+  it("imagem_url do catálogo é https pública normal: PDF recebe a imagem embutida", async () => {
     const mundo = montarMundoDeEnvio({ papel: "manager", itemDeCatalogo: true, imagemUrlDoCatalogo: "https://cdn.exemplo.com/produto.png" });
     const res = await mundo.POST();
     expect(res.status).toBe(200);
     expect(mocks.renderDocumentoPdf).toHaveBeenCalledWith(
-      expect.objectContaining({ itens: expect.arrayContaining([expect.objectContaining({ imagemUrl: "https://cdn.exemplo.com/produto.png" })]) }),
+      expect.objectContaining({ itens: expect.arrayContaining([expect.objectContaining({ imagemUrl: PNG_EMBUTIDO })]) }),
     );
   });
 
