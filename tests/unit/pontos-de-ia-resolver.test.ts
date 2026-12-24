@@ -228,16 +228,11 @@ describe("a decisão explica a si mesma", () => {
 });
 
 describe("aviso de capacidade que não precisa de catálogo", () => {
-  // ⚠️ `embedding_indexar`/`embedding_consultar` são os DOIS únicos pontos com
-  // `exige.embeddingDims`, e os dois são `fixo` (degrau 0 do resolver, ver
-  // `resolver.ts`). Um binding esporádico para eles nunca chega ao degrau 2 (o
-  // único que chama `avisosDeCapacidade`) — o degrau 0 responde primeiro e
-  // IGNORA o binding por completo, valor e tudo, não só o aviso dele. Sem
-  // nenhum ponto CONFIGURÁVEL (`pontosConfiguraveis()`) com `embeddingDims`
-  // hoje, o caso de "aponta modelo que não é de embedding" que este describe
-  // tinha vira, na prática, este daqui: a prova de que o degrau 0 vence antes
-  // de o aviso ter chance de existir.
-  it("o degrau 0 (ponto fixo) ignora o binding por completo — nem o valor, nem o aviso dele valem", () => {
+  // Fork: `embedding_indexar`/`embedding_consultar` são `fixo` com `usa` (degrau 0
+  // do resolver): um binding que não é uma das `opcoes` do menu não vale — o
+  // degrau 0 responde com o modelo de embedding do produto e AVISA que a escolha
+  // salva saiu do menu, em vez de deixar o modelo de conversa aparecer na tela.
+  it("o degrau 0 (ponto fixo) não aceita modelo fora do menu de embedding", () => {
     const d = decidirBinding(
       entrada({
         pontoId: "embedding_consultar",
@@ -245,8 +240,7 @@ describe("aviso de capacidade que não precisa de catálogo", () => {
       }),
     );
     expect(d.origem).toBe("fixo_do_produto");
-    expect(d.modelId).not.toBe("claude-sonnet-5");
-    expect(d.avisos).toEqual([]);
+    expect(d.modelId).toBe("text-embedding-3-small");
   });
 
   it("aceita modelo de embedding sem reclamar", () => {
@@ -255,7 +249,9 @@ describe("aviso de capacidade que não precisa de catálogo", () => {
         pontoId: "embedding_consultar",
         binding: binding({
           purpose: "embedding_consultar",
-          model_id: "openai/text-embedding-3-small",
+          // Uma das `opcoes` do menu de embedding (registro.ts).
+          provider: "openai",
+          model_id: "text-embedding-3-small",
         }),
       }),
     );

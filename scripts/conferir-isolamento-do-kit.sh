@@ -63,8 +63,10 @@
 # com release própria continua respondendo pela sua.
 set -euo pipefail
 
-CONTAINER="${1:?uso: $0 <container> <banco>}"
-BANCO="${2:?uso: $0 <container> <banco>}"
+if [ "${1:-}" != --prepare-releases ]; then
+  CONTAINER="${1:?uso: $0 <container> <banco>}"
+  BANCO="${2:?uso: $0 <container> <banco>}"
+fi
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 KIT="$ROOT/hostgator-setup-kit"
 
@@ -105,7 +107,7 @@ esac
 # diz de onde buscá-la (default: `origin`, que só funciona quando o fork tem a
 # tag equivalente de verdade).
 ANTES_DO_FILTRO="${CONFERENCIA_KIT_ANTES_DO_FILTRO:-v1.63.0}"
-ANTES_DO_FILTRO_REMOTO="${CONFERENCIA_KIT_ANTES_DO_FILTRO_REMOTO:-origin}"
+ANTES_DO_FILTRO_REMOTO="${CONFERENCIA_KIT_ANTES_DO_FILTRO_REMOTO:-}"  # vazio = mesma origem das tags de release
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/deskcomm-update-sh.XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT
 update_sh_da() {  # update_sh_da <tag> [remoto] — caminho de uma cópia do update.sh da tag
@@ -118,6 +120,15 @@ update_sh_da() {  # update_sh_da <tag> [remoto] — caminho de uma cópia do upd
   git -C "$ROOT" show "$tag:hostgator-setup-kit/update.sh" > "$TMP/$tag"
   printf '%s' "$TMP/$tag"
 }
+
+# Resolve both tags while the parent remote is known. The workers still run
+# every database check, without racing to fetch the same tags or needing gh.
+if [ "$1" = --prepare-releases ]; then
+  update_sh_da "$release" >/dev/null
+  update_sh_da "$ANTES_DO_FILTRO" "$ANTES_DO_FILTRO_REMOTO" >/dev/null
+  printf 'CONFERENCIA_KIT_RELEASE=%s\n' "$release"
+  exit 0
+fi
 
 # conferir <rótulo> <update.sh> — 0 se nenhuma regra falta, 1 se falta.
 conferir() {

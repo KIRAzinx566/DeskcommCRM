@@ -13,6 +13,7 @@ import { z } from "zod";
 
 import type { McpContext, McpToolDefinition } from "../types";
 import { audit } from "@/lib/audit";
+import { falhaInterna } from "../falha-interna";
 import { buscarComRelaxamento } from "@/lib/catalogo/busca";
 import {
   avisoDaTabelaVencidaParaOAgente,
@@ -142,7 +143,7 @@ export const crmListContactOrders: McpToolDefinition<typeof pedidosInputShape> =
       .order("ordered_at", { ascending: false, nullsFirst: false })
       .limit(input.limite);
 
-    if (error) throw new Error(`listar_pedidos_falhou: ${error.message}`);
+    if (error) throw new Error(`listar_pedidos_falhou: ${falhaInterna(ctx, "listar_pedidos_falhou", error)}`);
 
     return {
       pedidos: (data ?? []).map((p) => ({
@@ -349,7 +350,7 @@ export const crmSearchProducts: McpToolDefinition<typeof produtosInputShape> = {
         .order("codigo", { ascending: true })
         .range(de, de + TAMANHO_DA_PAGINA - 1);
 
-      if (error) throw new Error(`buscar_produtos_falhou: ${error.message}`);
+      if (error) throw new Error(`buscar_produtos_falhou: ${falhaInterna(ctx, "buscar_produtos_falhou", error)}`);
       if (count !== null) total = count;
       const recebidas = lote ?? [];
       linhas.push(...recebidas);
@@ -403,6 +404,10 @@ export const crmSearchProducts: McpToolDefinition<typeof produtosInputShape> = {
     // detalhes, a busca FALHA (lança), como já falha sem ler o catálogo: tratar
     // o erro como "não é serviço" devolveria à conversa o item que a equipe
     // tirou dela (`ia_oferece = false`).
+    //
+    // #5178: a vitrine segue a INSTALAÇÃO, nunca o
+    // interruptor da empresa. Desligar Serviços esconde menu, tela e rotas; não
+    // devolve à conversa o que a equipe tirou da IA.
     const vitrine = (await moduloLigadoComMemo(ctx.supabase, MODULO_SERVICOS))
       ? vitrineDeServicos(produtos, await todosOsDetalhes(ctx.supabase, ctx.organizationId), {
           familiaParcial: varreduraParcial,
@@ -603,7 +608,7 @@ export const crmUpdateProductPrice: McpToolDefinition<typeof atualizarPrecoInput
       .select("id, codigo, nome, preco_cents, moeda")
       .maybeSingle();
 
-    if (error) throw new Error(`atualizar_preco_falhou: ${error.message}`);
+    if (error) throw new Error(`atualizar_preco_falhou: ${falhaInterna(ctx, "atualizar_preco_falhou", error)}`);
     if (!data) {
       throw new Error(`produto_nao_encontrado: não há produto com o código "${input.codigo}" nesta loja.`);
     }

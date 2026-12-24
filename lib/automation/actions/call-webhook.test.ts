@@ -15,7 +15,8 @@ import type { ActionCtx } from "@/lib/automation/types";
 // PÚBLICO (`example.com`) — não afeta os testes de `executeCallWebhook`
 // acima, que sempre passam `skipUrlCheck: true` e nunca chegam a chamar
 // esta função. Sem o mock, o teste de sucesso dependeria de DNS real.
-vi.mock("@/lib/automation/outbound-ip", () => ({
+vi.mock("@/lib/automation/outbound-ip", async (original) => ({
+  ...(await original<typeof import("@/lib/automation/outbound-ip")>()),
   assertDestinoResolvidoSeguro: vi.fn(async () => {}),
 }));
 
