@@ -654,6 +654,10 @@ export const PONTOS_DE_IA: readonly PontoDeIa[] = [
     fixo: {
       razao:
         "O material indexado e a busca precisam usar exatamente o mesmo modelo — são coordenadas de um mesmo mapa. Trocar só um dos lados não dá erro: o agente simplesmente para de achar o seu conteúdo, sem avisar. Para mudar de modelo aqui é preciso reindexar tudo de uma vez.",
+      // Fork: `MODELO_DE_EMBEDDING` (lib/ai/embeddings/chave.ts) — sem `usa`, o
+      // resolvedor caía no padrão da organização e a tela mostrava o modelo de
+      // conversa (ex.: Claude) num ponto que sempre chama o de embedding.
+      usa: { provider: "openai", modelId: "text-embedding-3-small" },
       opcoes: OPCOES_DE_EMBEDDING,
     },
     sintomaDeFalha:
@@ -675,6 +679,10 @@ export const PONTOS_DE_IA: readonly PontoDeIa[] = [
     fixo: {
       razao:
         "Precisa usar o mesmo modelo com que o material foi indexado. Se divergir, a busca continua funcionando e devolve resultados errados — falha silenciosa, e por isso a troca é feita junto com a reindexação, não aqui.",
+      // Fork: `MODELO_DE_EMBEDDING` (lib/ai/embeddings/chave.ts) — sem `usa`, o
+      // resolvedor caía no padrão da organização e a tela mostrava o modelo de
+      // conversa (ex.: Claude) num ponto que sempre chama o de embedding.
+      usa: { provider: "openai", modelId: "text-embedding-3-small" },
       opcoes: OPCOES_DE_EMBEDDING,
     },
     sintomaDeFalha:

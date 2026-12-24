@@ -228,14 +228,19 @@ describe("a decisão explica a si mesma", () => {
 });
 
 describe("aviso de capacidade que não precisa de catálogo", () => {
-  it("aponta modelo que não é de embedding num ponto de embedding", () => {
+  // Fork: `embedding_indexar`/`embedding_consultar` são `fixo` com `usa` (degrau 0
+  // do resolver): um binding que não é uma das `opcoes` do menu não vale — o
+  // degrau 0 responde com o modelo de embedding do produto e AVISA que a escolha
+  // salva saiu do menu, em vez de deixar o modelo de conversa aparecer na tela.
+  it("o degrau 0 (ponto fixo) não aceita modelo fora do menu de embedding", () => {
     const d = decidirBinding(
       entrada({
         pontoId: "embedding_consultar",
         binding: binding({ purpose: "embedding_consultar", model_id: "claude-sonnet-5" }),
       }),
     );
-    expect(d.avisos.join(" ")).toContain("modelo de embedding");
+    expect(d.origem).toBe("fixo_do_produto");
+    expect(d.modelId).toBe("text-embedding-3-small");
   });
 
   it("aceita modelo de embedding sem reclamar", () => {
@@ -244,7 +249,9 @@ describe("aviso de capacidade que não precisa de catálogo", () => {
         pontoId: "embedding_consultar",
         binding: binding({
           purpose: "embedding_consultar",
-          model_id: "openai/text-embedding-3-small",
+          // Uma das `opcoes` do menu de embedding (registro.ts).
+          provider: "openai",
+          model_id: "text-embedding-3-small",
         }),
       }),
     );
