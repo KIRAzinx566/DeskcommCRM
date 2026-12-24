@@ -34,6 +34,9 @@ vi.mock("@/lib/api/client", () => ({
 vi.mock("@/hooks/webhooks/useAutomationRules", () => ({
   useCreateAutomationRule: () => ({ isPending: false, mutateAsync: vi.fn() }),
   useUpdateAutomationRule: () => ({ isPending: false, mutateAsync: vi.fn() }),
+  // Fork: o "Testar regra" do editor.
+  useEventosParaTestarRegra: () => ({ data: undefined }),
+  useTestarRegra: () => ({ isPending: false, mutate: () => {}, reset: () => {}, data: undefined }),
 }));
 vi.mock("@/hooks/webhooks/useWebhookSources", () => ({
   useWebhookSources: () => ({ data: { data: [] } }),

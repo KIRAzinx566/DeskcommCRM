@@ -531,16 +531,6 @@ export async function PUT(req: NextRequest): Promise<Response> {
   const ponto = PONTO_POR_ID.get(corpo.purpose);
   if (!ponto) return fail("ponto_desconhecido", `"${corpo.purpose}" não é um ponto do sistema`, 404);
 
-  // "custom" não tem endpoint canônico — sem endereço, todo turno deste ponto
-  // recusaria com o registry (providers.ts) lançando em runtime, e o operador
-  // só descobriria olhando o log de uma falha ao invés de na hora de salvar.
-  if (corpo.provider === "custom" && !corpo.base_url) {
-    return fail(
-      "validation_failed",
-      "Provider 'custom' exige o endereço do endpoint (compatível com a API da OpenAI).",
-      422,
-    );
-  }
 
   const db = await createClient();
 

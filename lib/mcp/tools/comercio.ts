@@ -608,7 +608,7 @@ export const crmUpdateProductPrice: McpToolDefinition<typeof atualizarPrecoInput
       .select("id, codigo, nome, preco_cents, moeda")
       .maybeSingle();
 
-    if (error) throw new Error(`atualizar_preco_falhou: ${error.message}`);
+    if (error) throw new Error(`atualizar_preco_falhou: ${falhaInterna(ctx, "atualizar_preco_falhou", error)}`);
     if (!data) {
       throw new Error(`produto_nao_encontrado: não há produto com o código "${input.codigo}" nesta loja.`);
     }

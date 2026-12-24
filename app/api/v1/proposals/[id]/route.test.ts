@@ -300,7 +300,7 @@ describe("PATCH /api/v1/proposals/[id]", () => {
     const mundo = montarMundoDeEdicao();
     const res = await mundo.PATCH({ revision: 1, itens: [item] });
     expect(res.status).toBe(200);
-    expect(mocks.resolverAvisoDeRevisaoSeProntaOuEncerrada.mock.calls.at(-1)?.[0]).toBe(createAdminClient());
+    expect(mocks.resolverAvisoDeRevisaoSeProntaOuEncerrada.mock.calls.at(-1)?.[0]).toBeInstanceOf(createAdminClient().constructor); // fork: o admin não é singleton (lib/supabase/admin.ts)
     expect(mocks.resolverAvisoDeRevisaoSeProntaOuEncerrada).toHaveBeenCalledWith(expect.anything(), ORG_ID, PROPOSAL_ID);
   });
 
@@ -475,7 +475,7 @@ describe("DELETE /api/v1/proposals/[id]", () => {
     const mundo = montarMundoDeEdicao({ status: "rascunho" });
     const res = await mundo.DELETE();
     expect(res.status).toBe(200);
-    expect(mocks.resolverAvisoDeRevisaoSeProntaOuEncerrada.mock.calls.at(-1)?.[0]).toBe(createAdminClient());
+    expect(mocks.resolverAvisoDeRevisaoSeProntaOuEncerrada.mock.calls.at(-1)?.[0]).toBeInstanceOf(createAdminClient().constructor); // fork: o admin não é singleton (lib/supabase/admin.ts)
     expect(mocks.resolverAvisoDeRevisaoSeProntaOuEncerrada).toHaveBeenCalledWith(expect.anything(), ORG_ID, PROPOSAL_ID, { forcar: true });
   });
 });

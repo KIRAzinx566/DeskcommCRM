@@ -72,6 +72,7 @@ const INVENTARIO: readonly Declarada[] = [
   { funcao: "buscarConhecimento", origem: "lib/ai/knowledge/busca.ts", classe: "dual" },
   { funcao: "buscarPadroesDaOrganizacao", origem: "lib/propostas/padroes-da-organizacao.ts", classe: "dual" },
   { funcao: "cancelarAgendamentoHandler", origem: "app/api/v1/agenda/agendamentos/_handler.ts", classe: "dual" },
+  { funcao: "cancelarCobrancaHandler", origem: "app/api/v1/billing/charges/_handler.ts", classe: "dual" }, // fork: cobrança
   { funcao: "capacidadesDaOrganizacao", origem: "lib/organizacao/capacidades.ts", classe: "dual" },
   // #6436 — `crm_list_stages` com `incluir_fluxos` passa o `ctx.supabase` (admin
   // no token) à mesma leitura que as rotas REST de etapas chamam com o client de
@@ -87,11 +88,13 @@ const INVENTARIO: readonly Declarada[] = [
   { funcao: "carregarServidorMcpExternoDoTurno", origem: "lib/mcp/servidor-externo/carregar.ts", classe: "admin" },
   { funcao: "completarDestinoDoNegocio", origem: "lib/external-db/receitas/destino-pela-referencia.ts", classe: "dual" },
   { funcao: "conferirCamposDoNegocio", origem: "lib/ai/decisao/campo-do-negocio.ts", classe: "admin" },
+  { funcao: "consultarCobrancaHandler", origem: "app/api/v1/billing/charges/_handler.ts", classe: "dual" }, // fork: cobrança
   { funcao: "contextoDoAdaptador", origem: "lib/hotelaria/propriedade.ts", classe: "dual" },
   { funcao: "countConversationsHandler", origem: "app/api/v1/conversations/_handler.ts", classe: "dual" },
   { funcao: "countLeadsHandler", origem: "app/api/v1/leads/_handler.ts", classe: "dual" },
   { funcao: "createContactHandler", origem: "app/api/v1/contacts/_handler.ts", classe: "dual" },
   { funcao: "createLeadHandler", origem: "app/api/v1/leads/_handler.ts", classe: "dual" },
+  { funcao: "criarCobrancaHandler", origem: "app/api/v1/billing/charges/_handler.ts", classe: "dual" }, // fork: cobrança
   { funcao: "criarRascunho", origem: "lib/inbox/rascunho-sugerido.ts", classe: "dual" },
   // #1506 F3 — o módulo do vínculo de pessoa recebe o `ctx.supabase` (admin no
   // token) e o client de sessão da rota: parâmetro anotado `SupabaseClient` nos
@@ -126,6 +129,7 @@ const INVENTARIO: readonly Declarada[] = [
   { funcao: "listaAgendamentos", origem: "lib/agenda/consulta.ts", classe: "dual" },
   { funcao: "listarAnexosDoNegocio", origem: "lib/leads/anexos-do-negocio.ts", classe: "dual" },
   { funcao: "listarChamados", origem: "lib/escalacao/chamados.ts", classe: "dual" },
+  { funcao: "listarCobrancasHandler", origem: "app/api/v1/billing/charges/_handler.ts", classe: "dual" }, // fork: cobrança
   { funcao: "listarModelosAtivos", origem: "lib/propostas/modelos/catalogo-da-organizacao.ts", classe: "dual" },
   { funcao: "listaTiposDeAtendimento", origem: "lib/agenda/consulta.ts", classe: "dual" },
   { funcao: "listContactsHandler", origem: "app/api/v1/contacts/_handler.ts", classe: "dual" },

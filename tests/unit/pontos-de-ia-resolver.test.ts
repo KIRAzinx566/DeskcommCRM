@@ -228,25 +228,14 @@ describe("a decisão explica a si mesma", () => {
 });
 
 describe("aviso de capacidade que não precisa de catálogo", () => {
-  // ⚠️ `embedding_indexar`/`embedding_consultar` são os DOIS únicos pontos com
-  // `exige.embeddingDims`, e os dois são `fixo` (degrau 0 do resolver, ver
-  // `resolver.ts`). Um binding esporádico para eles nunca chega ao degrau 2 (o
-  // único que chama `avisosDeCapacidade`) — o degrau 0 responde primeiro e
-  // IGNORA o binding por completo, valor e tudo, não só o aviso dele. Sem
-  // nenhum ponto CONFIGURÁVEL (`pontosConfiguraveis()`) com `embeddingDims`
-  // hoje, o caso de "aponta modelo que não é de embedding" que este describe
-  // tinha vira, na prática, este daqui: a prova de que o degrau 0 vence antes
-  // de o aviso ter chance de existir.
-  it("o degrau 0 (ponto fixo) ignora o binding por completo — nem o valor, nem o aviso dele valem", () => {
+  it("aponta modelo que não é de embedding num ponto de embedding", () => {
     const d = decidirBinding(
       entrada({
         pontoId: "embedding_consultar",
         binding: binding({ purpose: "embedding_consultar", model_id: "claude-sonnet-5" }),
       }),
     );
-    expect(d.origem).toBe("fixo_do_produto");
-    expect(d.modelId).not.toBe("claude-sonnet-5");
-    expect(d.avisos).toEqual([]);
+    expect(d.avisos.join(" ")).toContain("modelo de embedding");
   });
 
   it("aceita modelo de embedding sem reclamar", () => {

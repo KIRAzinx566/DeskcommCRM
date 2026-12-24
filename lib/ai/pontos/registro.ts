@@ -149,6 +149,9 @@ export interface PontoDeIa {
    * Ponto que NÃO aceita troca de modelo, com a razão por escrito. A tela
    * mostra o cadeado junto da razão: sem ela, o operador conclui que o produto
    * é limitado, em vez de entender que a troca quebraria algo em silêncio.
+   */
+  /**
+   * Ponto que o produto resolve sozinho — a escolha do painel não se aplica.
    *
    * `usa` diz o que ele de fato chama, em par fechado: serve para o que NÃO
    * tem degrau. `escada` é o caso contrário — o ponto não tem resposta própria,
