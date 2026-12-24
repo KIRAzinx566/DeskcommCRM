@@ -107,7 +107,7 @@ esac
 # diz de onde buscá-la (default: `origin`, que só funciona quando o fork tem a
 # tag equivalente de verdade).
 ANTES_DO_FILTRO="${CONFERENCIA_KIT_ANTES_DO_FILTRO:-v1.63.0}"
-ANTES_DO_FILTRO_REMOTO="${CONFERENCIA_KIT_ANTES_DO_FILTRO_REMOTO:-origin}"
+ANTES_DO_FILTRO_REMOTO="${CONFERENCIA_KIT_ANTES_DO_FILTRO_REMOTO:-}"  # vazio = mesma origem das tags de release
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/deskcomm-update-sh.XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT
 update_sh_da() {  # update_sh_da <tag> [remoto] — caminho de uma cópia do update.sh da tag
