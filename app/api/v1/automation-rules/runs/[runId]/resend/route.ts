@@ -7,7 +7,8 @@ import { requireSupportWrite } from "@/lib/impersonate/support";
  * tinham dado certo (ou que ficaram `postponed` — essas têm retry próprio
  * via reagendamento) ficam como estavam. Se o evento foi apagado (FK on
  * delete set null zera event_id) → 409 `event_gone`. Grava um run NOVO com
- * o resultado.
+ * o resultado. O webhook que um "a IA decide" escolheu naquele run é reenviado
+ * sem consultar a IA de novo (upstream).
  *
  * Generalizado de uma versão anterior que só reenviava `call_webhook` — e
  * TODAS as ações desse tipo, não só as que tinham falhado. Duas correções
@@ -58,6 +59,35 @@ interface RuleAction {
   config?: Record<string, unknown>;
 }
 
+/**
+ * O webhook que o "a IA decide" da posição `indice` escolheu no run clicado. A
+ * escolha vem do recibo, e a configuração, da regra de agora: é ela que tem o
+ * segredo regravado. O run de um Reenviar guarda só os webhooks, e por isso
+ * leva a posição em `posicao_na_regra`.
+ */
+function webhookEscolhido(
+  action: RuleAction,
+  indice: number,
+  resultados: ActionResultDetail[],
+): { config?: Record<string, unknown>; recibo: Record<string, unknown> } | null {
+  if (action.type !== "ai_decide" || !Array.isArray(action.config?.opcoes)) return null;
+  const detail = resultados.find(
+    (r, i) => r?.type === "ai_decide" && (r.detail?.posicao_na_regra ?? i) === indice,
+  )?.detail;
+  if (detail?.acao_alvo !== "call_webhook") return null;
+  const opcao = (action.config.opcoes as Array<{ id?: unknown; acao?: RuleAction }>).find(
+    (o) => o?.id === detail.escolha,
+  );
+  if (opcao?.acao?.type !== "call_webhook") return null;
+  const recibo = {
+    escolha: detail.escolha,
+    rotulo: detail.rotulo,
+    acao_alvo: "call_webhook",
+    posicao_na_regra: indice,
+  };
+  return { config: opcao.acao.config, recibo };
+}
+
 export async function POST(_req: NextRequest, ctx: RouteCtx): Promise<Response> {
   const supportDenied = await requireSupportWrite();
   if (supportDenied) return supportDenied;
@@ -104,8 +134,16 @@ export async function POST(_req: NextRequest, ctx: RouteCtx): Promise<Response> 
   // ação removida nunca herda o id da que saiu (a que assume a posição ganha
   // id novo). As outras ações seguem a régua genérica — só failed/skipped, e só
   // quando dá para confiar no índice contra o resultado original.
+  // O webhook que um "a IA decide" escolheu naquele run (upstream) entra na
+  // mesma conta do `call_webhook`: reenviado sem consultar a IA de novo.
+  const escolhidosPelaIa = new Map(
+    ruleActions.flatMap((a, i) => {
+      const escolhido = webhookEscolhido(a, i, originalResults);
+      return escolhido ? [[i, escolhido] as const] : [];
+    }),
+  );
   const indicesWebhookAtual = ruleActions
-    .map((a, i) => (a.type === "call_webhook" ? i : -1))
+    .map((a, i) => (a.type === "call_webhook" || escolhidosPelaIa.has(i) ? i : -1))
     .filter((i) => i >= 0);
 
   const regraMudouDeTamanho = ruleActions.length !== originalResults.length;
@@ -197,13 +235,18 @@ export async function POST(_req: NextRequest, ctx: RouteCtx): Promise<Response> 
     // MESMA entrega (#1529) e continuar a contagem de tentativa a partir dos
     // runs anteriores do mesmo par (regra, evento) — nenhum outro tipo de
     // ação tem esse contrato de entrega com um receptor de fora.
-    if (action.type === "call_webhook") {
+    const escolhido = escolhidosPelaIa.get(i);
+    if (action.type === "call_webhook" || escolhido) {
       const entrega = idDaEntrega(typedEvent.id, rule.id, i, ruleActions);
       try {
-        const resultado = await executeCallWebhook(actionCtx, action.config ?? {}, {
+        const resultado = await executeCallWebhook(actionCtx, (escolhido ? escolhido.config : action.config) ?? {}, {
           primeiraTentativa: tentativasRegistradas(runsDoPar ?? [], entrega) + 1,
         });
-        merged[i] = { ...resultado, detail: { ...resultado.detail, resent_from_run_id: runId } };
+        merged[i] = {
+          ...resultado,
+          ...(escolhido ? { type: "ai_decide" } : {}),
+          detail: { ...resultado.detail, ...(escolhido?.recibo ?? {}), resent_from_run_id: runId },
+        };
       } catch (err) {
         merged[i] = {
           type: action.type,

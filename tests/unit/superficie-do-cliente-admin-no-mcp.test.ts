@@ -65,8 +65,12 @@ type Declarada = { funcao: string; origem: string; classe: ClasseDaSuperficie };
 const INVENTARIO: readonly Declarada[] = [
   { funcao: "abrirAcesso", origem: "lib/external-db/acesso.ts", classe: "dual" },
   { funcao: "alterarAgendamentoHandler", origem: "app/api/v1/agenda/agendamentos/_handler.ts", classe: "dual" },
+  // `crm_save_org_memory`: lê a opção da empresa e abre o aviso da Central, as duas
+  // filtrando pelo `organizationId` do contexto da ferramenta.
+  { funcao: "anotacaoEsperaAprovacao", origem: "lib/ai/aviso-de-anotacao-pendente.ts", classe: "dual" },
   { funcao: "apresentacaoOferecidaNoTurno", origem: "lib/catalogo/apresentacao-ligada.ts", classe: "dual" },
   { funcao: "assertServiceBoundarySupabase", origem: "lib/atendimento/origem.ts", classe: "dual" },
+  { funcao: "avisarAnotacaoPendente", origem: "lib/ai/aviso-de-anotacao-pendente.ts", classe: "dual" },
   { funcao: "avisarQuePropostaPrecisaDeRevisao", origem: "lib/propostas/aviso-de-revisao.ts", classe: "dual" },
   { funcao: "beginServiceAtOrigin", origem: "lib/atendimento/origem.ts", classe: "dual" },
   { funcao: "buscarConhecimento", origem: "lib/ai/knowledge/busca.ts", classe: "dual" },
@@ -90,6 +94,7 @@ const INVENTARIO: readonly Declarada[] = [
   { funcao: "conferirCamposDoNegocio", origem: "lib/ai/decisao/campo-do-negocio.ts", classe: "admin" },
   { funcao: "consultarCobrancaHandler", origem: "app/api/v1/billing/charges/_handler.ts", classe: "dual" }, // fork: cobrança
   { funcao: "contextoDoAdaptador", origem: "lib/hotelaria/propriedade.ts", classe: "dual" },
+  { funcao: "conversasVisiveisDosCasos", origem: "lib/escalacao/chamados.ts", classe: "dual" },
   { funcao: "countConversationsHandler", origem: "app/api/v1/conversations/_handler.ts", classe: "dual" },
   { funcao: "countLeadsHandler", origem: "app/api/v1/leads/_handler.ts", classe: "dual" },
   { funcao: "createContactHandler", origem: "app/api/v1/contacts/_handler.ts", classe: "dual" },
@@ -105,6 +110,7 @@ const INVENTARIO: readonly Declarada[] = [
   { funcao: "emitLeadActivity", origem: "lib/leads/activity-emitter.ts", classe: "dual" },
   { funcao: "encerraDemanda", origem: "lib/leads/encerramento.ts", classe: "dual" },
   { funcao: "encontrarContatoPorTelefone", origem: "lib/channels/contato-por-telefone.ts", classe: "dual" },
+  { funcao: "escritaAlcancaAConversa", origem: "lib/ai/runtime/escopo-das-escritas.ts", classe: "dual" },
   { funcao: "excluirTarefaHandler", origem: "app/api/v1/tasks/_handler.ts", classe: "dual" },
   { funcao: "fecharConversaHandler", origem: "app/api/v1/conversations/[id]/_handler.ts", classe: "dual" },
   { funcao: "funisDeProdutoDoRoteador", origem: "lib/agent-engine/agent/destino-da-intencao.ts", classe: "dual" },
@@ -118,6 +124,9 @@ const INVENTARIO: readonly Declarada[] = [
   { funcao: "gravarListaDoCanal", origem: "lib/channels/mensagens-do-aparelho-ignoradas-do-canal.ts", classe: "dual" },
   { funcao: "horariosLivresDaOrg", origem: "lib/agenda/consulta.ts", classe: "dual" },
   { funcao: "hotelariaLigada", origem: "lib/hotelaria/modulo.ts", classe: "dual" },
+  // A chave de idempotência decide o id da mensagem: uma leitura em `messages`,
+  // filtrada pelo `organizationId` do contexto. A rota REST usa a mesma função.
+  { funcao: "identidadeDoEnvioComChave", origem: "lib/messaging/identidade-do-envio.ts", classe: "dual" },
   { funcao: "idDoTipoPorSlug", origem: "lib/agenda/consulta.ts", classe: "dual" },
   { funcao: "lerAgendaDaRevisao", origem: "lib/ai/runtime/recibos-de-agendamento.ts", classe: "dual" },
   { funcao: "lerAnexoDoNegocio", origem: "lib/leads/anexos-do-negocio.ts", classe: "dual" },
@@ -139,6 +148,7 @@ const INVENTARIO: readonly Declarada[] = [
   { funcao: "listPipelinesHandler", origem: "app/api/v1/pipelines/_handler.ts", classe: "dual" },
   { funcao: "loadEligibleAttendants", origem: "lib/routing/eligibles.ts", classe: "dual" },
   { funcao: "marcarAgendamentoHandler", origem: "app/api/v1/agenda/agendamentos/_handler.ts", classe: "dual" },
+  { funcao: "marcarComChave", origem: "app/api/v1/agenda/agendamentos/_handler.ts", classe: "dual" },
   { funcao: "moduloLigado", origem: "lib/instalacao/modulos.ts", classe: "dual" },
   { funcao: "moduloLigadoComMemo", origem: "lib/instalacao/modulos.ts", classe: "dual" },
   { funcao: "modulosLigados", origem: "lib/instalacao/modulos.ts", classe: "dual" },
@@ -169,6 +179,8 @@ const INVENTARIO: readonly Declarada[] = [
   { funcao: "sendMessageHandler", origem: "app/api/v1/messages/_handler.ts", classe: "dual" },
   { funcao: "settingsDoFunil", origem: "lib/leads/campos-exigidos.ts", classe: "dual" },
   { funcao: "sincronizaEstagioDoAgente", origem: "lib/leads/agent-stage-sync.ts", classe: "dual" },
+  // `crm_solicitar_pagamento`: toda leitura e escrita filtra pelo `organizationId` do turno.
+  { funcao: "solicitarPagamento", origem: "lib/pagamentos/pedido-da-ia.ts", classe: "dual" },
   { funcao: "subirMidiaDaConversa", origem: "lib/messaging/media/upload-da-conversa.ts", classe: "dual" },
   { funcao: "telefonesDaFichaParaIa", origem: "lib/mcp/tools/contacts.ts", classe: "admin" },
   { funcao: "todosOsDetalhes", origem: "lib/catalogo/servicos-supabase.ts", classe: "dual" },

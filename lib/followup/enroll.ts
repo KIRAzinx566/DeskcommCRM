@@ -49,6 +49,8 @@ export type EnrollFollowupInput = {
    * FUTURO — é o ritmo por número que impede a rajada de primeiras mensagens.
    */
   nextEvalAt?: Date;
+  /** A cobrança enviada que abriu o fluxo: paga ou encerrada, a inscrição para. */
+  recebimentoId?: string;
 };
 
 export type EnrollFollowupOk = { ok: true; enrollment: Record<string, unknown> };
@@ -138,12 +140,18 @@ export async function enrollFollowupFlow(
 
   const { data: contact, error: contactErr } = await supabase
     .from("contacts")
-    .select("id")
+    .select("id, is_blocked")
     .eq("organization_id", organizationId)
     .eq("id", contactId)
     .maybeSingle();
   if (contactErr) return falhaDaInscricao(input, "contacts", contactErr);
   if (!contact) return { ok: false, code: "not_found", message: "Contato não encontrado.", status: 404 };
+  // Antes de abrir o atendimento: a inscrição de quem bloqueou nunca entregaria
+  // nada (o envio recusa), e ocuparia a vaga única do contato. Vale para todas as
+  // portas que inscrevem — REST individual, lote, regra automática e MCP.
+  if (contact.is_blocked) {
+    return { ok: false, code: "contact_blocked", message: "Contato bloqueou o atendimento.", status: 422 };
+  }
 
   const { data: version, error: versionErr } = await supabase
     .from("followup_flow_versions")
@@ -248,6 +256,7 @@ export async function enrollFollowupFlow(
       agent_id: agentId,
       service_boundary: boundary,
       conversation_id: boundary.conversation_id,
+      ...(input.recebimentoId ? { recebimento_id: input.recebimentoId } : {}),
     })
     .select(ENROLLMENT_LIST_COLUMNS)
     .single();

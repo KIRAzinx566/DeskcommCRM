@@ -179,7 +179,8 @@ export const ApiErrorCodes = {
   api_token_teto_atingido: "api_token_teto_atingido",
   // POST /api/v1/contacts com telefone já cadastrado na mesma organização
   // (índice uniq_contacts_org_phone). O corpo traz `details.contact_id` para a
-  // tela oferecer o contato existente em vez de só mostrar que deu erro.
+  // tela oferecer o contato existente em vez de só mostrar que deu erro. A ficha fora da
+  // vista de quem pede responde sem `details`.
   contact_exists: "contact_exists",
   // POST/PATCH /api/v1/attendants/sectors com nome que já existe na organização
   // (índice attendant_sectors_org_name_unique, migration 0801).
@@ -251,6 +252,12 @@ export const ApiErrorCodes = {
   publicacao_requer_confirmacao: "publicacao_requer_confirmacao",
   // A chave não passou no teste do provedor (`details.motivo`).
   chave_recusada: "chave_recusada",
+  // Pagamentos na conversa (ADR-0009): a chave é de OUTRA conta (409, pede o nome
+  // da nova), a cobrança não pôde nascer (422, `details.motivo` diz por quê) e a
+  // cobrança que não dá mais para cancelar (409).
+  troca_de_conta_requer_confirmacao: "troca_de_conta_requer_confirmacao",
+  cobranca_recusada: "cobranca_recusada",
+  cobranca_nao_cancelavel: "cobranca_nao_cancelavel",
   // Sem https público o provedor não entrega os avisos de pagamento.
   url_publica_invalida: "url_publica_invalida",
   // Outro clique está gerando o link de pagamento desta empresa (reserva de 2 min).
