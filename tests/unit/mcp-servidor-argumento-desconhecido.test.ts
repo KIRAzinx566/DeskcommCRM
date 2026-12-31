@@ -36,7 +36,11 @@ vi.mock("@/lib/mcp/rate-limit", () => ({
   // O teto próprio de uma ferramenta (o relatório do funil tem um) vem depois do papel.
   verificarTetoDaFerramenta: async () => {},
 }));
-vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({}) }));
+// A conversa existe: a escrita que a recebe por id é conferida antes do handler.
+vi.mock("@/lib/supabase/admin", () => {
+  const conversa = { select: () => conversa, eq: () => conversa, maybeSingle: async () => ({ data: { id: "conversa" }, error: null }) };
+  return { createAdminClient: () => ({ from: () => conversa }) };
+});
 vi.mock("@/lib/logger", () => ({
   logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() },
 }));
@@ -102,15 +106,21 @@ vi.mock("@/lib/mcp/guia", async (importOriginal) => {
 const { createMcpServer } = await import("@/lib/mcp/server");
 const { allTools } = await import("@/lib/mcp/tools");
 const { crmGetGuide } = await import("@/lib/mcp/guia");
-/** Tudo o que o servidor de fora publica: o catálogo e o manual. */
-const servidas = [...allTools, crmGetGuide as unknown as (typeof allTools)[number]];
+const { catalogEntry } = await import("@/lib/mcp/tools/catalogo");
+/**
+ * Tudo o que o servidor de fora publica com argumento estrito: o catálogo, menos o que só
+ * existe no turno do agente, e o manual. As duas do Protocolo DeskLabs ficam à parte: o
+ * protocolo manda ignorar campo desconhecido (`mcp-protocolo-desklabs.test.ts` confere).
+ */
+const servidas = [...allTools.filter((t) => !catalogEntry(t.name)?.apenasNoTurno), crmGetGuide as unknown as (typeof allTools)[number]];
 
 const AUTH = {
   organizationId: "00000000-0000-4000-8000-00000000000a",
   role: "admin" as const,
   actor: { type: "api_token" as const, id: "tok", role: "admin" as const },
   apiTokenId: "tok",
-  scopes: ["mcp:read", "mcp:write"],
+  // Com os escopos de configuração: a varredura chama o catálogo inteiro.
+  scopes: ["mcp:read", "mcp:write", "config:read", "config:write"],
 };
 const UUID = "00000000-0000-4000-8000-000000000009";
 const INVENTADO = "argumento_que_nao_existe";
@@ -178,8 +188,10 @@ afterEach(() => {
 describe("servidor MCP público — o catálogo inteiro", () => {
   it("a varredura alcança TODA ferramenta do catálogo, e nenhuma declara o argumento inventado", async () => {
     const publicadas = (await cliente.listTools()).tools.map((t) => t.name).sort();
-    expect(publicadas).toEqual(servidas.map((t) => t.name).sort());
+    expect(publicadas).toEqual([...servidas.map((t) => t.name), "desklabs_get_manifest", "desklabs_get_receipt"].sort());
     expect(publicadas.length).toBeGreaterThan(50);
+    // Cobrar o cliente só existe dentro do atendimento (ADR-0009): de fora, nem aparece.
+    expect(allTools.map((t) => t.name).filter((n) => !publicadas.includes(n))).toEqual(["crm_solicitar_pagamento"]);
     expect(servidas.filter((t) => INVENTADO in t.inputSchema)).toEqual([]);
   });
 
